@@ -1,8 +1,8 @@
 # Son of a Glitch Dance Battle
 
-A browser-based movie prop with a three-click sequence. The first click turns the TPS register into an off-gray field of streaming spreadsheet formulas. Opposite motion reveals a START button. The second click accelerates the field. The third click starts the dance battle.
+A browser-based movie prop with a three-click sequence. The first click turns the TPS register into an off-gray field of layered spreadsheet formulas. Inside the START button, the formulas flow in the opposite direction and the gray is slightly darker to help the shape read on camera. The second click increases the speed and contrast. The third click starts the dance battle.
 
-Open `index.html` in a browser to run it locally. No installation or build is required. Use `?scene=formulas` to open the formula effect directly or `?scene=battle` to jump to the arcade. With reduced motion enabled, the formula field stays still and the button shape is visible through tone.
+Open `index.html` in a browser to run it locally. No installation or build is required. Use `?scene=formulas` to open the formula effect directly, `?scene=formulas&reveal=strong` for the higher-contrast version, or `?scene=formulas&reveal=motion` for motion alone. Use `?scene=battle` to jump to the arcade. With reduced motion enabled, the formula field stays still and the button shape is visible through tone.
 
 The arcade uses a black, 320×240 pixel canvas. Simulated hits turn cues gray, flash their lanes and add 100 points. Misses are labeled as the cues leave their lanes.
 

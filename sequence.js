@@ -4,20 +4,20 @@
   const canvas = document.querySelector("#formulas");
   const arcade = document.querySelector("#arcade");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const entry = new URLSearchParams(location.search).get("scene");
-  let scene = entry === "formulas" ? 1 : 0;
-  let timer;
-  let frame = 0;
+  const options = new URLSearchParams(location.search);
+  const entry = options.get("scene");
+  const reveal = options.get("reveal");
+  let scene = 0;
+  if (entry === "formulas") scene = reveal === "strong" ? 2 : 1;
+  let animation;
+  let elapsed = 0;
   let paintField;
 
   function makeFormulaField() {
     const field = canvas.getContext("2d", { alpha: false });
-    const cellWidth = 10;
-    const cellHeight = 12;
-    const columns = canvas.width / cellWidth;
-    const rows = canvas.height / cellHeight;
+    const { width, height } = canvas;
     const background = "#c6c7bf";
-    const inks = ["#565b54", "#62675f", "#72766d", "#81857c"];
+    const textureHeight = 864;
     const examples = [
       "=ROUND(E14-D14,2)", "=SUM(D9:D22)", '=COUNTIF(G9:G22,"REVIEW")',
       '=IF(ABS(F14)>=125,"REVIEW","FILED")', "=AVERAGE(E9:E22)", "=ABS(F14)",
@@ -26,37 +26,45 @@
       "=IFERROR(E14/D14,0)", "=INDEX(C9:C22,6)", "=COUNT(D9:E22)",
       "=LEFT(B14,3)", "=ISNUMBER(E14)", "=DATE(1989,6,30)", "=ROWS(E9:E22)",
     ];
-    const alphabet = [...new Set(examples.join(""))].filter((char) => char !== " ");
-    const glyphRows = new Map(alphabet.map((char, index) => [char, index + 1]));
-    const atlas = document.createElement("canvas");
-    atlas.width = cellWidth * inks.length;
-    atlas.height = cellHeight * (alphabet.length + 1);
-    const glyphs = atlas.getContext("2d");
-    glyphs.font = "bold 10px Consolas, monospace";
-    glyphs.textAlign = "center";
-    glyphs.textBaseline = "middle";
-    for (const [char, row] of glyphRows) {
-      inks.forEach((ink, index) => {
-        glyphs.fillStyle = ink;
-        glyphs.fillText(char, index * cellWidth + cellWidth / 2, row * cellHeight + cellHeight / 2);
-      });
-    }
+    const random = (low, high) => low + Math.random() * (high - low);
+    const layers = [
+      { tracks: 94, size: 9, speed: 39, ink: "#555d53", strength: 0.32 },
+      { tracks: 74, size: 11, speed: 77, ink: "#464f45", strength: 0.53 },
+      { tracks: 48, size: 13, speed: 126, ink: "#344034", strength: 0.66 },
+    ].map(({ tracks, size, speed, ink, strength }) => {
+      const texture = document.createElement("canvas");
+      texture.width = width;
+      texture.height = textureHeight;
+      const drawing = texture.getContext("2d");
+      drawing.textAlign = "center";
+      drawing.textBaseline = "middle";
+      drawing.fillStyle = ink;
 
-    const tapeLength = 512;
-    const tapes = Array.from({ length: columns }, () => {
-      let tape = "";
-      while (tape.length < tapeLength + 50) {
-        tape += examples[Math.floor(Math.random() * examples.length)] + "    ";
+      for (let track = 0; track < tracks; track++) {
+        const x = (track + random(-0.35, 1.35)) * width / tracks;
+        const font = Math.round(size + random(-1, 1));
+        const rows = Math.floor(textureHeight / (font + random(0.5, 4)));
+        const offset = random(0, textureHeight);
+        drawing.font = `bold ${font}px Consolas, monospace`;
+        let row = 0;
+        while (row < rows) {
+          const formula = examples[Math.floor(random(0, examples.length))];
+          const opacity = strength * random(0.52, 1);
+          for (let index = 0; index < formula.length && row < rows; index++, row++) {
+            const y = (offset + row * textureHeight / rows) % textureHeight;
+            drawing.globalAlpha = opacity * (index < 3 ? 1 : 0.8);
+            drawing.fillText(formula[index], x, y);
+            // Keep each track seamless as its texture wraps.
+            if (y < font) drawing.fillText(formula[index], x, y + textureHeight);
+            if (y > textureHeight - font) drawing.fillText(formula[index], x, y - textureHeight);
+          }
+          row += Math.floor(random(1, 5));
+        }
       }
-      const offset = Math.floor(Math.random() * 50);
-      return Uint16Array.from(tape.slice(offset, offset + tapeLength), (char) => {
-        const row = glyphRows.get(char);
-        return row ? row * inks.length + Math.floor(Math.random() * inks.length) : 0;
-      });
+      return { texture, speed };
     });
 
-    // The stencil changes only which way each cell reads the same tape.
-    // Whole-glyph cells keep the edge from showing as clipped letters in a still.
+    // Both sides of the stencil use the same textures at opposite velocities.
     const letterRows = [
       "11111011111001110011110011111",
       "10000000100010001010001000100",
@@ -66,56 +74,62 @@
       "00001000100010001010010000100",
       "11111000100010001010001000100",
     ];
-    const wordWidth = letterRows[0].length * 2;
-    const wordHeight = letterRows.length * 3;
-    const wordX = Math.floor((columns - wordWidth) / 2);
-    const wordY = Math.floor((rows - wordHeight) / 2);
-    const left = 8;
-    const right = columns - left - 1;
-    const top = 11;
-    const bottom = rows - top - 1;
-    const mask = Array.from({ length: columns }, (_, x) => Uint8Array.from({ length: rows }, (_, y) => {
-      const inset = Math.min(x - left, right - x, y - top, bottom - y);
-      const nearCorner = Math.min(x - left, right - x) + Math.min(y - top, bottom - y);
-      if (inset >= 0 && inset < 2 && nearCorner >= 2) return 1;
-      const letterX = Math.floor((x - wordX) / 2);
-      const letterY = Math.floor((y - wordY) / 3);
-      return Number(letterRows[letterY]?.[letterX] === "1");
-    }));
-
-    return (step, still) => {
-      field.fillStyle = background;
-      field.fillRect(0, 0, canvas.width, canvas.height);
-      for (let x = 0; x < columns; x++) {
-        const tape = tapes[x];
-        for (let y = 0; y < rows; y++) {
-          const inside = mask[x][y];
-          const tile = tape[(y + (inside ? step : -step) + tapeLength) % tapeLength];
-          const px = x * cellWidth;
-          const py = y * cellHeight;
-          if (still && inside) {
-            field.fillStyle = "#a9ada2";
-            field.fillRect(px, py, cellWidth, cellHeight);
-          }
-          if (!tile) continue;
-          const sourceX = (tile % inks.length) * cellWidth;
-          const sourceY = Math.floor(tile / inks.length) * cellHeight;
-          field.drawImage(atlas, sourceX, sourceY, cellWidth, cellHeight, px, py, cellWidth, cellHeight);
-        }
+    const mask = new Path2D();
+    const blockWidth = 21;
+    const blockHeight = 36;
+    const wordX = Math.round((width - letterRows[0].length * blockWidth) / 2);
+    const wordY = (height - letterRows.length * blockHeight) / 2;
+    for (const [y, row] of letterRows.entries()) {
+      for (let x = 0; x < row.length; x++) {
+        if (row[x] === "1") mask.rect(wordX + x * blockWidth, wordY + y * blockHeight, blockWidth, blockHeight);
       }
+    }
+    mask.rect(82, 132, 796, 16);
+    mask.rect(82, 572, 796, 16);
+    mask.rect(82, 148, 16, 424);
+    mask.rect(862, 148, 16, 424);
+
+    function drawStreams(seconds, direction) {
+      for (const { texture, speed } of layers) {
+        const offset = (direction * speed * seconds % textureHeight + textureHeight) % textureHeight;
+        field.drawImage(texture, 0, offset - textureHeight);
+        field.drawImage(texture, 0, offset);
+      }
+    }
+
+    return (seconds, tint) => {
+      field.fillStyle = background;
+      field.fillRect(0, 0, width, height);
+      drawStreams(seconds, 1);
+      field.save();
+      field.clip(mask);
+      field.fillStyle = tint ?? background;
+      field.fillRect(0, 0, width, height);
+      drawStreams(seconds, -1);
+      field.restore();
     };
   }
 
   function startField() {
-    clearInterval(timer);
+    cancelAnimationFrame(animation);
     paintField ??= makeFormulaField();
-    paintField(frame, reducedMotion.matches);
-    if (!reducedMotion.matches) {
-      timer = setInterval(() => {
-        frame = (frame + 1) % 512;
-        paintField(frame, false);
-      }, scene === 1 ? 100 : 72);
+    if (reducedMotion.matches) {
+      paintField(elapsed, "#a0a89b");
+      return;
     }
+    const tint = reveal === "motion" ? null : scene === 1 ? "#b1b7aa" : "#a0a89b";
+    const speed = scene === 1 ? 1 : 1.28;
+    let previous;
+    function animate(now) {
+      if (previous !== undefined && now - previous < 200) {
+        elapsed += (now - previous) * speed / 1000;
+      }
+      previous = now;
+      paintField(elapsed, tint);
+      animation = requestAnimationFrame(animate);
+    }
+    paintField(elapsed, tint);
+    animation = requestAnimationFrame(animate);
   }
 
   function showField() {
@@ -126,7 +140,7 @@
   }
 
   function showBattle(clicked) {
-    clearInterval(timer);
+    cancelAnimationFrame(animation);
     const keyboardFocus = advance.matches(":focus-visible");
     advance.hidden = true;
     arcade.hidden = false;
