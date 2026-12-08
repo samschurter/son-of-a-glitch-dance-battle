@@ -3,27 +3,62 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#100d15">
+  <meta name="theme-color" content="#100c19">
   <title>Son of a Glitch Dance Battle</title>
   <link rel="stylesheet" href="./style.css">
   <script src="./game.js" defer></script>
 </head>
 <body>
   <main class="cabinet">
-    <header>
+    <header class="masthead">
       <h1>Son of a Glitch <span>Dance Battle</span></h1>
     </header>
-    <div class="stage" id="stage" data-cue="idle">
+    <section class="stage" id="stage" aria-label="Dance battle stage">
       <div class="floor" aria-hidden="true"></div>
-      <div class="fighter left" aria-hidden="true"><div class="sprite"></div></div>
-      <div class="fighter right" aria-hidden="true"><div class="sprite"></div></div>
+
+      <div class="player blue" data-player="blue">
+        <div class="performer">
+          <svg class="spotlight" viewBox="0 0 180 350" preserveAspectRatio="none" aria-hidden="true">
+            <path class="beam" d="M79 16H101L172 330H8Z"/>
+            <path class="rays" d="M79 16L8 330M101 16L172 330M78 16H102"/>
+          </svg>
+          <div class="platform" aria-hidden="true"></div>
+          <img class="dancer" src="./assets/sprites/wolf-dance-1.png" width="64" height="64" alt="Blue wolf">
+        </div>
+        <div class="lanes" aria-hidden="true">
+          <div class="player-label"><span>P1</span> Wolf</div>
+          <div class="lane" data-lane="horizontal"><span>← →</span><i></i><b></b></div>
+          <div class="lane" data-lane="vertical"><span>↑ ↓</span><i></i><b></b></div>
+          <div class="lane" data-lane="special"><span>Clap</span><i></i><b></b></div>
+        </div>
+      </div>
+
+      <div class="player orange" data-player="orange">
+        <div class="performer">
+          <svg class="spotlight" viewBox="0 0 180 350" preserveAspectRatio="none" aria-hidden="true">
+            <path class="beam" d="M79 16H101L172 330H8Z"/>
+            <path class="rays" d="M79 16L8 330M101 16L172 330M78 16H102"/>
+          </svg>
+          <div class="platform" aria-hidden="true"></div>
+          <img class="dancer" src="./assets/sprites/fox-dance-1.png" width="64" height="64" alt="Yellow and orange fox">
+        </div>
+        <div class="lanes" aria-hidden="true">
+          <div class="player-label"><span>P2</span> Fox</div>
+          <div class="lane" data-lane="horizontal"><span>← →</span><i></i><b></b></div>
+          <div class="lane" data-lane="vertical"><span>↑ ↓</span><i></i><b></b></div>
+          <div class="lane" data-lane="special"><span>Clap</span><i></i><b></b></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="console">
+      <div class="controls" role="group" aria-label="Animation cues">
+        <button type="button" data-cue="groove" aria-keyshortcuts="1"><kbd>1</kbd> Start battle</button>
+        <button type="button" data-cue="glitch" aria-keyshortcuts="2"><kbd>2</kbd> Glitch combo</button>
+        <button type="button" data-cue="idle" aria-keyshortcuts="Escape">Reset</button>
+      </div>
       <p class="status" role="status" id="status">Ready</p>
-    </div>
-    <div class="controls" role="group" aria-label="Animation cues">
-      <button type="button" data-cue="groove" aria-keyshortcuts="1"><kbd>1</kbd> Start battle</button>
-      <button type="button" data-cue="glitch" aria-keyshortcuts="2"><kbd>2</kbd> Glitch combo</button>
-      <button type="button" data-cue="idle" aria-keyshortcuts="Escape">Reset</button>
-    </div>
+    </footer>
   </main>
 </body>
 </html>
