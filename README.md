@@ -1,6 +1,6 @@
 # Son of a Glitch Dance Battle
 
-A browser-based movie prop with two dancers and six scrolling cue lanes. The demo loops with simulated hits and misses. Hits flash white and turn the icon gray. Misses are labeled as the icon leaves the screen.
+A browser-based movie prop. The game renders on a black, 320×240 pixel canvas. The demo loops with simulated hits and misses. A hit turns the cue gray, flashes its lane and adds 100 points to that player's score. Misses are labeled as the cue leaves the lane.
 
 Open `index.html` in a browser to run it locally. No installation or build is required. The battle starts automatically unless the browser requests reduced motion.
 
@@ -8,6 +8,6 @@ Open `index.html` in a browser to run it locally. No installation or build is re
 | --- | --- |
 | `1` | Start or restart the battle |
 | `2` | Start the faster glitch combo |
-| `Esc` | Reset to idle |
+| `Esc` | Reset the stage and scores |
 
-The on-screen buttons run the same cues. The 64×64 PNGs live in `assets/`. In `game.js`, change the mode settings to adjust the dance beat, scroll speed and simulated hit rate.
+The on-screen buttons run the same cues. The sprite PNGs are in `assets/`. In `game.js`, change the mode settings to adjust the dance beat, scroll speed and simulated hit rate.
