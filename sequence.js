@@ -64,30 +64,23 @@
       return { texture, speed };
     });
 
-    // Both sides of the stencil use the same textures at opposite velocities.
-    const letterRows = [
-      "11111011111001110011110011111",
-      "10000000100010001010001000100",
-      "10000000100010001010001000100",
-      "11111000100011111011110000100",
-      "00001000100010001010100000100",
-      "00001000100010001010010000100",
-      "11111000100010001010001000100",
-    ];
+    // Broad outlines keep the word readable in a small video frame.
+    const letters = {
+      S: "M23 0H134V34H39V58H110L134 82V126L110 150H0V116H95V92H24L0 68V24Z",
+      T: "M0 0H134V36H87V150H47V36H0Z",
+      A: "M42 0H92L134 150H94L85 115H49L40 150H0Z M55 84H79L67 39Z",
+      R: "M0 0H105L134 25V74L111 95L134 150H91L69 102H39V150H0Z M39 34H96V69H39Z",
+    };
+    const word = "START";
+    const letterWidth = 134;
+    const gap = 18;
+    const wordWidth = word.length * (letterWidth + gap) - gap;
+    const wordX = (width - wordWidth) / 2;
+    const wordY = (height - 150) / 2;
     const mask = new Path2D();
-    const blockWidth = 21;
-    const blockHeight = 36;
-    const wordX = Math.round((width - letterRows[0].length * blockWidth) / 2);
-    const wordY = (height - letterRows.length * blockHeight) / 2;
-    for (const [y, row] of letterRows.entries()) {
-      for (let x = 0; x < row.length; x++) {
-        if (row[x] === "1") mask.rect(wordX + x * blockWidth, wordY + y * blockHeight, blockWidth, blockHeight);
-      }
+    for (const [index, letter] of [...word].entries()) {
+      mask.addPath(new Path2D(letters[letter]), new DOMMatrix().translate(wordX + index * (letterWidth + gap), wordY));
     }
-    mask.rect(82, 132, 796, 16);
-    mask.rect(82, 572, 796, 16);
-    mask.rect(82, 148, 16, 424);
-    mask.rect(862, 148, 16, 424);
 
     function drawStreams(seconds, direction) {
       for (const { texture, speed } of layers) {
@@ -102,7 +95,7 @@
       field.fillRect(0, 0, width, height);
       drawStreams(seconds, 1);
       field.save();
-      field.clip(mask);
+      field.clip(mask, "evenodd");
       field.fillStyle = tint ?? background;
       field.fillRect(0, 0, width, height);
       drawStreams(seconds, -1);
