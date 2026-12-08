@@ -1,8 +1,10 @@
 # Son of a Glitch Dance Battle
 
-A browser-based movie prop. The game renders on a black, 320×240 pixel canvas. The demo loops with simulated hits and misses. A hit turns the cue gray, flashes its lane and adds 100 points to that player's score. Misses are labeled as the cue leaves the lane.
+A browser-based movie prop with a three-click sequence. The first click turns the TPS register into an off-gray field of streaming spreadsheet formulas. Opposite motion reveals a START button. The second click accelerates the field. The third click starts the dance battle.
 
-Open `index.html` in a browser to run it locally. No installation or build is required. The battle starts automatically unless the browser requests reduced motion.
+Open `index.html` in a browser to run it locally. No installation or build is required. Use `?scene=formulas` to open the formula effect directly or `?scene=battle` to jump to the arcade. With reduced motion enabled, the formula field stays still and the button shape is visible through tone.
+
+The arcade uses a black, 320×240 pixel canvas. Simulated hits turn cues gray, flash their lanes and add 100 points. Misses are labeled as the cues leave their lanes.
 
 | Key | Cue |
 | --- | --- |

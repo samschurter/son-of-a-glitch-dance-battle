@@ -7,21 +7,28 @@
   <title>Son of a Glitch Dance Battle</title>
   <link rel="stylesheet" href="./style.css">
   <script src="./game.js" defer></script>
+  <script src="./sequence.js" defer></script>
 </head>
 <body>
   <main class="cabinet">
     <h1 class="visually-hidden">Son of a Glitch Dance Battle</h1>
-    <canvas id="stage" width="320" height="240" role="img"
-      aria-label="A blue wolf and orange fox dance under spotlights between scrolling cue lanes.">
-      This display requires canvas support.
-    </canvas>
-    <div class="controls" role="group" aria-label="Animation cues">
-      <button type="button" data-cue="groove" aria-label="Start battle" aria-keyshortcuts="1" aria-pressed="false"></button>
-      <button type="button" data-cue="glitch" aria-label="Glitch combo" aria-keyshortcuts="2" aria-pressed="false"></button>
-      <button type="button" data-cue="idle" aria-label="Reset" aria-keyshortcuts="Escape"></button>
-    </div>
-    <p id="status" class="visually-hidden" role="status">Ready</p>
-    <p id="scores" class="visually-hidden">Wolf score 0. Fox score 0.</p>
+    <button id="advance" class="scene-advance" type="button" aria-label="Continue from the spreadsheet">
+      <img id="spreadsheet" src="./assets/scenes/opening-spreadsheet.png" width="960" height="720" alt="">
+      <canvas id="formulas" width="960" height="720" hidden aria-hidden="true"></canvas>
+    </button>
+    <section id="arcade" aria-label="Dance battle" hidden>
+      <canvas id="stage" width="320" height="240" role="img"
+        aria-label="A blue wolf and orange fox dance under spotlights between scrolling cue lanes.">
+        This display requires canvas support.
+      </canvas>
+      <div class="controls" role="group" aria-label="Animation cues">
+        <button type="button" data-cue="groove" aria-label="Start battle" aria-keyshortcuts="1" aria-pressed="false"></button>
+        <button type="button" data-cue="glitch" aria-label="Glitch combo" aria-keyshortcuts="2" aria-pressed="false"></button>
+        <button type="button" data-cue="idle" aria-label="Reset" aria-keyshortcuts="Escape"></button>
+      </div>
+      <p id="status" class="visually-hidden" role="status">Ready</p>
+      <p id="scores" class="visually-hidden">Wolf score 0. Fox score 0.</p>
+    </section>
   </main>
 </body>
 </html>

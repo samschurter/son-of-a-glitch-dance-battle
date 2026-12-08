@@ -17,6 +17,19 @@ body {
   width: min(100%, var(--screen-width, 320px));
 }
 
+[hidden] { display: none !important; }
+
+.scene-advance {
+  display: block;
+  width: 100%;
+}
+
+.scene-advance img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 canvas {
   display: block;
   width: 100%;
@@ -24,6 +37,8 @@ canvas {
   background: #000;
   image-rendering: pixelated;
 }
+
+#formulas { image-rendering: auto; }
 
 .controls {
   position: absolute;

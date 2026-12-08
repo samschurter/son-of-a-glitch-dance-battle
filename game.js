@@ -1,4 +1,5 @@
 const canvas = document.querySelector("#stage");
+const arcade = document.querySelector("#arcade");
 const screen = canvas.getContext("2d", { alpha: false });
 const buttons = [...document.querySelectorAll("button[data-cue]")];
 const statusLabel = document.querySelector("#status");
@@ -299,15 +300,16 @@ function playCue(name) {
 
 function resizeScreen() {
   const scale = Math.max(1, Math.floor(Math.min(innerWidth / width, innerHeight / height)));
-  canvas.parentElement.style.setProperty("--screen-width", `${width * scale}px`);
+  arcade.parentElement.style.setProperty("--screen-width", `${width * scale}px`);
 }
 
 buttons.forEach((button) => button.addEventListener("click", () => playCue(button.dataset.cue)));
 window.addEventListener("keydown", (event) => {
-  if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (arcade.hidden || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
   const cue = shortcuts[event.key];
   if (cue) playCue(cue);
 });
+window.addEventListener("prop:battle", () => playCue("groove"));
 window.addEventListener("resize", resizeScreen);
 resizeScreen();
 paint();
@@ -317,6 +319,6 @@ const images = [
   ...Object.values(cueImages).flatMap(Object.values),
 ];
 Promise.allSettled(images.map((image) => image.decode())).then(() => {
-  if (autoStart && !reducedMotion.matches) playCue("groove");
+  if (autoStart && !arcade.hidden && !reducedMotion.matches) playCue("groove");
   else paint();
 });
